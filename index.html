@@ -571,6 +571,51 @@
       justify-content: center;
       border-radius: 6px;
       overflow: hidden;
+      background: var(--ad-bg);
+      border: 1px solid var(--border-subtle);
+    }
+    .adsterra-banner-frame {
+      display: block;
+      border: 0;
+      margin: 0 auto;
+      max-width: 100%;
+      overflow: hidden;
+      background: transparent;
+    }
+    .adsterra-native-host {
+      width: 100%;
+      min-height: 90px;
+      padding: 8px;
+      box-sizing: border-box;
+    }
+    .ad-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+    .ad-status-pill.is-loaded,
+    .ad-status-pill.is-ready {
+      color: var(--green);
+      background: var(--green-soft);
+      border-color: rgba(22, 199, 132, 0.28);
+    }
+    .ad-status-pill.is-loading {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: rgba(57, 135, 255, 0.28);
+    }
+    .ad-status-pill.is-error {
+      color: var(--amber);
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.28);
     }
     .ad-slot-placeholder {
       width: 100%;
@@ -603,12 +648,12 @@
     /* Exact Standard Banner Size Constraints (Responsive without overflow) */
     .ad-size-728x90 { max-width: 728px; min-height: 90px; }
     .ad-size-468x60 { max-width: 468px; min-height: 60px; }
-    .ad-size-320x50 { max-width: 320px; min-height: 50px; }
+    .ad-size-320x50 { max-width: 320px; min-height: 50px; border: 0; background: transparent; }
     .ad-size-300x250 { max-width: 300px; min-height: 250px; }
     .ad-size-160x300 { max-width: 160px; min-height: 300px; }
     .ad-size-160x600 { max-width: 160px; min-height: 600px; }
     .ad-size-native { max-width: 100%; min-height: 96px; }
-    .ad-size-smartlink { max-width: 100%; min-height: 54px; }
+    .ad-size-smartlink { max-width: 100%; min-height: 54px; padding: 10px 14px; }
 
     @media (max-width: 768px) {
       .ad-size-728x90, .ad-size-468x60 { max-width: 100%; min-height: 60px; }
@@ -619,22 +664,26 @@
       .ad-mobile-only { display: none !important; }
     }
 
-    /* AD SLOT 14 — Mobile Sticky Banner (Capped <= 52px so total sticky <= 15% viewport) */
+    /* AD SLOT 14 — Mobile Sticky Banner (Capped <= 60px so total sticky <= 15% viewport) */
     .mobile-sticky-ad {
       position: fixed;
       left: 0; right: 0; bottom: 0;
       z-index: 85;
       background: var(--bg-card);
       border-top: 1px solid var(--border-strong);
-      padding: 4px 12px;
+      padding: 4px 8px;
       display: none;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      justify-content: center;
+      gap: 6px;
       max-height: 60px;
+      box-sizing: border-box;
     }
     @media (max-width: 768px) {
       .mobile-sticky-ad.is-active { display: flex; }
+      body.has-mobile-sticky-ad footer.site-footer { padding-bottom: 72px; }
+      body.has-mobile-sticky-ad .toast-region { bottom: 72px; }
+      body.has-mobile-sticky-ad .back-to-top { bottom: 72px; }
     }
 
     /* ==========================================================================
@@ -1624,7 +1673,7 @@
         </select>
         <span class="utility-sep" aria-hidden="true">|</span>
         <button type="button" class="utility-btn" id="openDataConfigBtn">Data Sources: <strong id="dataModeLabel">DEMO DATA</strong></button>
-        <button type="button" class="utility-btn" id="openAdManagerTopBtn">Ad Manager (15)</button>
+        <button type="button" class="utility-btn" id="openAdManagerTopBtn">Ad Manager (10)</button>
       </div>
     </div>
   </div>
@@ -2455,10 +2504,10 @@
     </div>
   </footer>
 
-  <!-- AD SLOT 14 — MOBILE STICKY BANNER (320x50, Mobile Only, Dismissible, Off by default) -->
+  <!-- AD SLOT 14 — MOBILE STICKY BANNER (320x50, Mobile Only, Dismissible) -->
   <div id="ad-slot-14-bar" class="mobile-sticky-ad" role="region" aria-label="Mobile advertisement banner">
-    <div id="ad-slot-14" data-ad-slot="slot14_mobileSticky" style="flex:1;display:flex;justify-content:center;"></div>
-    <button type="button" class="icon-btn" id="dismissMobileAdBtn" aria-label="Dismiss mobile advertisement" style="height:28px;min-width:28px;padding:0;">✕</button>
+    <div id="ad-slot-14" data-ad-slot="slot14_mobileSticky" style="flex:0 1 320px;max-width:calc(100% - 36px);overflow:hidden;display:flex;justify-content:center;"></div>
+    <button type="button" class="icon-btn" id="dismissMobileAdBtn" aria-label="Dismiss mobile advertisement" style="height:28px;min-width:28px;padding:0;flex-shrink:0;">✕</button>
   </div>
 
   <!-- Back to Top Button -->
@@ -2489,45 +2538,282 @@
     "use strict";
 
     /* ========================================================================
-       1. ADSTERRA PROFESSIONAL AD MANAGEMENT CONFIGURATION (AD_CONFIG)
-       - Paste authorized Adsterra scripts into the `code` field of any slot.
-       - Adult advertising is OFF by default (`adultAds: false`).
-       - Toggle `devPlaceholderMode: false` in production to hide empty slots.
-       - Never fabricates publisher IDs or deceptive placements.
+       1. REAL ADSTERRA AD MANAGEMENT CONFIGURATION (10 APPROVED UNITS + 15 SLOTS)
+       - Preserves every exact publisher ID, URL, key, container ID, and attribute.
+       - Isolated execution per atOptions banner unit prevents global collisions.
+       - Popunder, Social Bar, and Native Banner execute in the main document.
+       - Adult advertising is OFF (enforced). Popunder, Smartlink, Social Bar OFF by default.
        ======================================================================== */
+    const memoryStorageFallback = new Map();
+    const memorySessionFallback = new Map();
+
+    function safeLocalGet(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (_e) {
+        return memoryStorageFallback.has(key) ? memoryStorageFallback.get(key) : null;
+      }
+    }
+
+    function safeLocalSet(key, value) {
+      try {
+        localStorage.setItem(key, String(value));
+      } catch (_e) {
+        memoryStorageFallback.set(key, String(value));
+      }
+    }
+
+    function safeSessionGet(key) {
+      try {
+        return sessionStorage.getItem(key);
+      } catch (_e) {
+        return memorySessionFallback.has(key) ? memorySessionFallback.get(key) : null;
+      }
+    }
+
+    function safeSessionSet(key, value) {
+      try {
+        sessionStorage.setItem(key, String(value));
+      } catch (_e) {
+        memorySessionFallback.set(key, String(value));
+      }
+    }
+
+    /* Official 10 Adsterra Publisher Units (Immutable Original Codes & Attributes) */
+    const ADSTERRA_UNITS = Object.freeze({
+      "728x90_1": Object.freeze({
+        unitId: "728x90_1",
+        name: "728x90_1",
+        label: "Header Leaderboard Banner",
+        format: "banner",
+        executionContext: "isolated-banner-iframe",
+        width: 728,
+        height: 90,
+        size: "728x90",
+        key: "d5ddc6ed4be96ab5df89615c7b42221f",
+        scriptUrl: "https://brijmohan.org/22/d5ddc6ed4be96ab5df89615c7b42221f",
+        scriptAttrs: Object.freeze({ "data-cfasync": "false" }),
+        defaultPlacement: "slot01_headerTop",
+        defaultVisibility: "desktop",
+        defaultEnabled: true,
+        disclosureLabel: "Advertisement",
+        rawCode: "<script>\n  atOptions = {\n    'key' : 'd5ddc6ed4be96ab5df89615c7b42221f',\n    'format' : 'iframe',\n    'height' : 90,\n    'width' : 728,\n    'params' : {}\n  };\n<\/script>\n<script data-cfasync=\"false\" src=\"https://brijmohan.org/22/d5ddc6ed4be96ab5df89615c7b42221f\"><\/script>"
+      }),
+      "468x60_1": Object.freeze({
+        unitId: "468x60_1",
+        name: "468x60_1",
+        label: "Secondary Inline Banner",
+        format: "banner",
+        executionContext: "isolated-banner-iframe",
+        width: 468,
+        height: 60,
+        size: "468x60",
+        key: "450d8d1e627e30045cfec53c1d8e673a",
+        scriptUrl: "https://brijmohan.org/22/450d8d1e627e30045cfec53c1d8e673a",
+        scriptAttrs: Object.freeze({ "data-cfasync": "false" }),
+        defaultPlacement: "slot04_betweenMarkets",
+        defaultVisibility: "desktop",
+        defaultEnabled: true,
+        disclosureLabel: "Sponsored",
+        rawCode: "<script>\n  atOptions = {\n    'key' : '450d8d1e627e30045cfec53c1d8e673a',\n    'format' : 'iframe',\n    'height' : 60,\n    'width' : 468,\n    'params' : {}\n  };\n<\/script>\n<script data-cfasync=\"false\" src=\"https://brijmohan.org/22/450d8d1e627e30045cfec53c1d8e673a\"><\/script>"
+      }),
+      "300x250_1": Object.freeze({
+        unitId: "300x250_1",
+        name: "300x250_1",
+        label: "News Sidebar Medium Rectangle",
+        format: "banner",
+        executionContext: "isolated-banner-iframe",
+        width: 300,
+        height: 250,
+        size: "300x250",
+        key: "47238a4c442bad0a67529026110b8f46",
+        scriptUrl: "https://brijmohan.org/22/47238a4c442bad0a67529026110b8f46",
+        scriptAttrs: Object.freeze({ "data-cfasync": "false" }),
+        defaultPlacement: "slot07_sidebarTop",
+        defaultVisibility: "desktop",
+        defaultEnabled: true,
+        disclosureLabel: "Advertisement",
+        rawCode: "<script>\n  atOptions = {\n    'key' : '47238a4c442bad0a67529026110b8f46',\n    'format' : 'iframe',\n    'height' : 250,\n    'width' : 300,\n    'params' : {}\n  };\n<\/script>\n<script data-cfasync=\"false\" src=\"https://brijmohan.org/22/47238a4c442bad0a67529026110b8f46\"><\/script>"
+      }),
+      "160x600_1": Object.freeze({
+        unitId: "160x600_1",
+        name: "160x600_1",
+        label: "Desktop Sidebar Wide Skyscraper",
+        format: "banner",
+        executionContext: "isolated-banner-iframe",
+        width: 160,
+        height: 600,
+        size: "160x600",
+        key: "d8d6b737c7aa6b1847896249935c6a28",
+        scriptUrl: "https://brijmohan.org/22/d8d6b737c7aa6b1847896249935c6a28",
+        scriptAttrs: Object.freeze({ "data-cfasync": "false" }),
+        defaultPlacement: "slot08_sidebarMiddle",
+        defaultVisibility: "desktop",
+        defaultEnabled: true,
+        disclosureLabel: "Advertisement",
+        rawCode: "<script>\n  atOptions = {\n    'key' : 'd8d6b737c7aa6b1847896249935c6a28',\n    'format' : 'iframe',\n    'height' : 600,\n    'width' : 160,\n    'params' : {}\n  };\n<\/script>\n<script data-cfasync=\"false\" src=\"https://brijmohan.org/22/d8d6b737c7aa6b1847896249935c6a28\"><\/script>"
+      }),
+      "160x300_1": Object.freeze({
+        unitId: "160x300_1",
+        name: "160x300_1",
+        label: "Secondary Sidebar Vertical Banner",
+        format: "banner",
+        executionContext: "isolated-banner-iframe",
+        width: 160,
+        height: 300,
+        size: "160x300",
+        key: "3998247f3c0b80277e5c077e0d80fe36",
+        scriptUrl: "https://brijmohan.org/22/3998247f3c0b80277e5c077e0d80fe36",
+        scriptAttrs: Object.freeze({ "data-cfasync": "false" }),
+        defaultPlacement: "slot09_sidebarBottom",
+        defaultVisibility: "desktop",
+        defaultEnabled: true,
+        disclosureLabel: "Advertisement",
+        rawCode: "<script>\n  atOptions = {\n    'key' : '3998247f3c0b80277e5c077e0d80fe36',\n    'format' : 'iframe',\n    'height' : 300,\n    'width' : 160,\n    'params' : {}\n  };\n<\/script>\n<script data-cfasync=\"false\" src=\"https://brijmohan.org/22/3998247f3c0b80277e5c077e0d80fe36\"><\/script>"
+      }),
+      "320x50_1": Object.freeze({
+        unitId: "320x50_1",
+        name: "320x50_1",
+        label: "Mobile Leaderboard Banner",
+        format: "banner",
+        executionContext: "isolated-banner-iframe",
+        width: 320,
+        height: 50,
+        size: "320x50",
+        key: "7130ba09ac615ab680d9aaddceadeb15",
+        scriptUrl: "https://brijmohan.org/22/7130ba09ac615ab680d9aaddceadeb15",
+        scriptAttrs: Object.freeze({ "data-cfasync": "false" }),
+        defaultPlacement: "slot14_mobileSticky",
+        defaultVisibility: "mobile",
+        defaultEnabled: true,
+        disclosureLabel: "Advertisement",
+        rawCode: "<script>\n  atOptions = {\n    'key' : '7130ba09ac615ab680d9aaddceadeb15',\n    'format' : 'iframe',\n    'height' : 50,\n    'width' : 320,\n    'params' : {}\n  };\n<\/script>\n<script data-cfasync=\"false\" src=\"https://brijmohan.org/22/7130ba09ac615ab680d9aaddceadeb15\"><\/script>"
+      }),
+      "NativeBanner_1": Object.freeze({
+        unitId: "NativeBanner_1",
+        name: "NativeBanner_1",
+        label: "News Feed Native Banner",
+        format: "native",
+        executionContext: "document-native-script",
+        width: null,
+        height: null,
+        size: "native",
+        key: "336cf48e8ab2c84bd86dc8d97148abef",
+        containerId: "container-336cf48e8ab2c84bd86dc8d97148abef",
+        scriptUrl: "https://brijmohan.org/21/336cf48e8ab2c84bd86dc8d97148abef",
+        scriptAttrs: Object.freeze({ async: true, fetchpriority: "high", "data-cfasync": "false" }),
+        defaultPlacement: "slot06_betweenNews",
+        defaultVisibility: "both",
+        defaultEnabled: true,
+        disclosureLabel: "Sponsored Content",
+        rawCode: "<script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://brijmohan.org/21/336cf48e8ab2c84bd86dc8d97148abef\"><\/script>\n<div id=\"container-336cf48e8ab2c84bd86dc8d97148abef\"></div>"
+      }),
+      "Smartlink_1": Object.freeze({
+        unitId: "Smartlink_1",
+        name: "Smartlink_1",
+        label: "Sponsored Partner Smartlink",
+        format: "smartlink",
+        executionContext: "sponsored-link",
+        width: null,
+        height: null,
+        size: "smartlink",
+        key: "7ba30121c70596f687a6989d87743f2d",
+        smartlinkUrl: "https://asiaso.org/4/7ba30121c70596f687a6989d87743f2d",
+        smartlinkText: "Explore Featured Financial Partner Offer",
+        defaultPlacement: "slot15_custom",
+        defaultVisibility: "both",
+        defaultEnabled: false,
+        disclosureLabel: "Sponsored Partner Link",
+        rawCode: "https://asiaso.org/4/7ba30121c70596f687a6989d87743f2d"
+      }),
+      "SocialBar_1": Object.freeze({
+        unitId: "SocialBar_1",
+        name: "SocialBar_1",
+        label: "Global Social Bar",
+        format: "social-bar",
+        executionContext: "document-global-script",
+        width: null,
+        height: null,
+        size: "global",
+        key: "9b30c4b233e4c8b6a821988674f5a571",
+        scriptUrl: "https://brijmohan.org/14/9b30c4b233e4c8b6a821988674f5a571",
+        scriptAttrs: Object.freeze({ "data-cfasync": "false" }),
+        defaultPlacement: "global_socialBar",
+        defaultVisibility: "both",
+        defaultEnabled: false,
+        disclosureLabel: "Sponsored",
+        rawCode: "<script data-cfasync=\"false\" src=\"https://brijmohan.org/14/9b30c4b233e4c8b6a821988674f5a571\"><\/script>"
+      }),
+      "Popunder_1": Object.freeze({
+        unitId: "Popunder_1",
+        name: "Popunder_1",
+        label: "Global Popunder (1/Session)",
+        format: "popunder",
+        executionContext: "document-global-script",
+        width: null,
+        height: null,
+        size: "global",
+        key: "55ed22712ed06795a822c775d7ae2efd",
+        scriptUrl: "https://ahuramazda.org/1/55ed22712ed06795a822c775d7ae2efd",
+        scriptAttrs: Object.freeze({ "data-cfasync": "false" }),
+        defaultPlacement: "global_popunder",
+        defaultVisibility: "both",
+        defaultEnabled: false,
+        disclosureLabel: "Sponsored",
+        rawCode: "<script data-cfasync=\"false\" src=\"https://ahuramazda.org/1/55ed22712ed06795a822c775d7ae2efd\"><\/script>"
+      })
+    });
+
+    function buildDefaultUnitsConfig() {
+      const units = {};
+      Object.values(ADSTERRA_UNITS).forEach((u) => {
+        units[u.unitId] = {
+          unitId: u.unitId,
+          enabled: u.defaultEnabled,
+          placement: u.defaultPlacement,
+          visibility: u.defaultVisibility,
+          label: u.disclosureLabel
+        };
+      });
+      return units;
+    }
+
     const DEFAULT_AD_CONFIG = {
       enabled: true,
-      devPlaceholderMode: true,
+      devPlaceholderMode: false,
       adultAds: false,
       consentGranted: false,
+      units: buildDefaultUnitsConfig(),
       globalFormats: {
         socialBar: {
           id: "global_socialBar",
-          name: "Global Social Bar",
+          unitId: "SocialBar_1",
+          name: "SocialBar_1 (Global Social Bar)",
           enabled: false,
           format: "social-bar",
-          code: ""
+          code: ADSTERRA_UNITS["SocialBar_1"].rawCode
         },
         popunder: {
           id: "global_popunder",
-          name: "Global Popunder (Consent & Frequency Capped)",
+          unitId: "Popunder_1",
+          name: "Popunder_1 (Global Popunder)",
           enabled: false,
           format: "popunder",
           maxPerSession: 1,
-          code: ""
+          code: ADSTERRA_UNITS["Popunder_1"].rawCode
         }
       },
       placements: {
         slot01_headerTop: {
           id: "ad-slot-01",
           slotNumber: "AD SLOT 01",
-          location: "Header Top Banner",
-          enabled: false,
+          location: "Header Advertising Area",
+          enabled: true,
           format: "banner",
           size: "728x90",
-          mobileSize: "320x50",
-          visibility: "both",
+          visibility: "desktop",
           label: "Advertisement",
+          assignedUnitId: "728x90_1",
           code: ""
         },
         slot02_belowNav: {
@@ -2539,6 +2825,7 @@
           size: "728x90",
           visibility: "desktop",
           label: "Advertisement",
+          assignedUnitId: "",
           code: ""
         },
         slot03_belowHero: {
@@ -2550,17 +2837,19 @@
           size: "728x90",
           visibility: "both",
           label: "Advertisement",
+          assignedUnitId: "",
           code: ""
         },
         slot04_betweenMarkets: {
           id: "ad-slot-04",
           slotNumber: "AD SLOT 04",
-          location: "Between Market Overview Cards",
-          enabled: false,
+          location: "Secondary Advertising Area (Markets)",
+          enabled: true,
           format: "banner",
           size: "468x60",
-          visibility: "both",
+          visibility: "desktop",
           label: "Sponsored",
+          assignedUnitId: "468x60_1",
           code: ""
         },
         slot05_belowStocks: {
@@ -2572,50 +2861,55 @@
           size: "728x90",
           visibility: "both",
           label: "Advertisement",
+          assignedUnitId: "",
           code: ""
         },
         slot06_betweenNews: {
           id: "ad-slot-06",
           slotNumber: "AD SLOT 06",
-          location: "Between Financial News Articles",
-          enabled: false,
+          location: "News Feed (Native Banner)",
+          enabled: true,
           format: "native",
           size: "native",
           visibility: "both",
           label: "Sponsored Content",
+          assignedUnitId: "NativeBanner_1",
           code: ""
         },
         slot07_sidebarTop: {
           id: "ad-slot-07",
           slotNumber: "AD SLOT 07",
-          location: "Sidebar Top",
-          enabled: false,
+          location: "News Sidebar Top",
+          enabled: true,
           format: "banner",
           size: "300x250",
           visibility: "desktop",
           label: "Advertisement",
+          assignedUnitId: "300x250_1",
           code: ""
         },
         slot08_sidebarMiddle: {
           id: "ad-slot-08",
           slotNumber: "AD SLOT 08",
-          location: "Sidebar Middle",
-          enabled: false,
+          location: "Desktop Sidebar Middle",
+          enabled: true,
           format: "banner",
           size: "160x600",
           visibility: "desktop",
           label: "Advertisement",
+          assignedUnitId: "160x600_1",
           code: ""
         },
         slot09_sidebarBottom: {
           id: "ad-slot-09",
           slotNumber: "AD SLOT 09",
-          location: "Sidebar Bottom",
-          enabled: false,
+          location: "Secondary Sidebar Bottom",
+          enabled: true,
           format: "banner",
           size: "160x300",
           visibility: "desktop",
           label: "Advertisement",
+          assignedUnitId: "160x300_1",
           code: ""
         },
         slot10_betweenResearch: {
@@ -2627,6 +2921,7 @@
           size: "native",
           visibility: "both",
           label: "Sponsored",
+          assignedUnitId: "",
           code: ""
         },
         slot11_belowCalendar: {
@@ -2638,6 +2933,7 @@
           size: "728x90",
           visibility: "both",
           label: "Advertisement",
+          assignedUnitId: "",
           code: ""
         },
         slot12_insideTools: {
@@ -2649,6 +2945,7 @@
           size: "300x250",
           visibility: "desktop",
           label: "Advertisement",
+          assignedUnitId: "",
           code: ""
         },
         slot13_aboveFooter: {
@@ -2660,52 +2957,79 @@
           size: "728x90",
           visibility: "both",
           label: "Advertisement",
+          assignedUnitId: "",
           code: ""
         },
         slot14_mobileSticky: {
           id: "ad-slot-14",
           slotNumber: "AD SLOT 14",
-          location: "Mobile Sticky Banner",
-          enabled: false,
+          location: "Mobile Banner (Bottom Sticky)",
+          enabled: true,
           format: "banner",
           size: "320x50",
           visibility: "mobile",
           label: "Advertisement",
+          assignedUnitId: "320x50_1",
           code: ""
         },
         slot15_custom: {
           id: "ad-slot-15",
           slotNumber: "AD SLOT 15",
-          location: "Additional Custom Placement (Smartlink / Partner)",
+          location: "Partner Smartlink Placement",
           enabled: false,
           format: "smartlink",
           size: "smartlink",
           visibility: "both",
           label: "Sponsored Partner Link",
-          smartlinkUrl: "",
-          smartlinkText: "Explore Featured Brokerage Partner",
+          assignedUnitId: "Smartlink_1",
+          smartlinkUrl: ADSTERRA_UNITS["Smartlink_1"].smartlinkUrl,
+          smartlinkText: ADSTERRA_UNITS["Smartlink_1"].smartlinkText,
           code: ""
         }
       }
     };
 
-    const AD_STORAGE_KEY = "finvest_pro_ad_config_v1";
+    const AD_STORAGE_KEY = "finvest_pro_ad_config_v2";
     const WATCHLIST_STORAGE_KEY = "finvest_pro_watchlist_v1";
     const THEME_STORAGE_KEY = "finvest_pro_theme_v1";
-    const injectedGlobalScripts = new Set();
+
+    function cloneDefaultAdConfig() {
+      return JSON.parse(JSON.stringify(DEFAULT_AD_CONFIG));
+    }
 
     function loadAdConfig() {
       try {
-        const saved = localStorage.getItem(AD_STORAGE_KEY);
-        if (!saved) return JSON.parse(JSON.stringify(DEFAULT_AD_CONFIG));
+        const saved = safeLocalGet(AD_STORAGE_KEY);
+        if (!saved) return cloneDefaultAdConfig();
         const parsed = JSON.parse(saved);
+        const mergedUnits = {};
+        Object.keys(ADSTERRA_UNITS).forEach((uid) => {
+          const def = DEFAULT_AD_CONFIG.units[uid];
+          const incoming = parsed.units?.[uid] || {};
+          mergedUnits[uid] = {
+            ...def,
+            enabled: typeof incoming.enabled === "boolean" ? incoming.enabled : def.enabled,
+            placement: typeof incoming.placement === "string" && incoming.placement ? incoming.placement : def.placement,
+            visibility: ["both", "desktop", "mobile"].includes(incoming.visibility) ? incoming.visibility : def.visibility,
+            label: typeof incoming.label === "string" ? incoming.label : def.label
+          };
+        });
         return {
-          ...DEFAULT_AD_CONFIG,
-          ...parsed,
-          adultAds: false, // Enforced OFF by default for financial brand compliance
+          ...cloneDefaultAdConfig(),
+          enabled: typeof parsed.enabled === "boolean" ? parsed.enabled : DEFAULT_AD_CONFIG.enabled,
+          devPlaceholderMode: typeof parsed.devPlaceholderMode === "boolean" ? parsed.devPlaceholderMode : DEFAULT_AD_CONFIG.devPlaceholderMode,
+          consentGranted: typeof parsed.consentGranted === "boolean" ? parsed.consentGranted : DEFAULT_AD_CONFIG.consentGranted,
+          adultAds: false, // Enforced OFF for financial brand compliance
+          units: mergedUnits,
           globalFormats: {
-            socialBar: { ...DEFAULT_AD_CONFIG.globalFormats.socialBar, ...(parsed.globalFormats?.socialBar || {}) },
-            popunder: { ...DEFAULT_AD_CONFIG.globalFormats.popunder, ...(parsed.globalFormats?.popunder || {}) }
+            socialBar: {
+              ...DEFAULT_AD_CONFIG.globalFormats.socialBar,
+              enabled: mergedUnits["SocialBar_1"].enabled
+            },
+            popunder: {
+              ...DEFAULT_AD_CONFIG.globalFormats.popunder,
+              enabled: mergedUnits["Popunder_1"].enabled
+            }
           },
           placements: Object.keys(DEFAULT_AD_CONFIG.placements).reduce((acc, key) => {
             acc[key] = { ...DEFAULT_AD_CONFIG.placements[key], ...(parsed.placements?.[key] || {}) };
@@ -2713,7 +3037,7 @@
           }, {})
         };
       } catch (_e) {
-        return JSON.parse(JSON.stringify(DEFAULT_AD_CONFIG));
+        return cloneDefaultAdConfig();
       }
     }
 
@@ -3284,139 +3608,455 @@
     }
 
     /* ========================================================================
-       5. ADSTERRA RENDERING ENGINE (ISOLATED, DUPLICATE-SAFE, ALL 15 SLOTS)
+       5. ADSTERRA EXECUTION ENGINE (ZERO DUPLICATES, ISOLATED atOptions, SAFE DOC SCRIPTS)
+       - 6 Banner units execute inside dedicated isolated srcdoc iframes so each
+         unit owns its private window.atOptions without global collisions.
+       - NativeBanner_1, SocialBar_1, and Popunder_1 execute in the main document
+         via real DOM script creation preserving exact attributes.
+       - Smartlink_1 renders as a labeled sponsored link.
+       - Scripts never reload or duplicate during section navigation or re-renders.
        ======================================================================== */
-    function injectIsolatedAdMarkup(container, rawCode, slotKey) {
-      container.innerHTML = "";
-      const sandbox = document.createElement("div");
-      sandbox.className = "ad-injected-unit";
-      sandbox.dataset.adInjected = slotKey;
-      const temp = document.createElement("div");
-      temp.innerHTML = rawCode;
-      Array.from(temp.childNodes).forEach((node) => {
-        if (node.nodeName === "SCRIPT") {
-          const script = document.createElement("script");
-          Array.from(node.attributes).forEach((attr) => {
-            script.setAttribute(attr.name, attr.value);
-          });
-          if (node.textContent) script.textContent = node.textContent;
-          sandbox.appendChild(script);
-        } else {
-          sandbox.appendChild(node.cloneNode(true));
+    const AdsterraManager = {
+      statusByUnit: {},
+      mountedBanners: new Map(), // unitId -> { slotKey, iframe }
+      loadedDocScripts: new Set(), // unitId set (strict once-per-page script guard)
+      mobileStickyDismissed: false,
+      messageListenerBound: false,
+      resizeListenerBound: false,
+
+      initStatus() {
+        Object.keys(ADSTERRA_UNITS).forEach((uid) => {
+          if (!this.statusByUnit[uid]) {
+            this.statusByUnit[uid] = { state: "idle", detail: "Not initialized", updatedAt: null };
+          }
+        });
+      },
+
+      setStatus(unitId, state, detail) {
+        this.statusByUnit[unitId] = { state, detail, updatedAt: Date.now() };
+        const badge = document.querySelector(`[data-ad-status-badge="${unitId}"]`);
+        if (badge) {
+          badge.textContent = detail;
+          badge.className = "ad-status-pill is-" + state;
         }
-      });
-      container.appendChild(sandbox);
+      },
+
+      getStatus(unitId) {
+        return this.statusByUnit[unitId] || { state: "idle", detail: "Idle", updatedAt: null };
+      },
+
+      isMobileViewport() {
+        try {
+          if (typeof window.matchMedia === "function") {
+            return window.matchMedia("(max-width: 768px)").matches;
+          }
+          if (typeof window.innerWidth === "number") {
+            return window.innerWidth <= 768;
+          }
+        } catch (_e) {}
+        return false;
+      },
+
+      isVisibleOnCurrentDevice(visibility) {
+        const mobile = this.isMobileViewport();
+        if (visibility === "desktop") return !mobile;
+        if (visibility === "mobile") return mobile;
+        return true;
+      },
+
+      buildIsolatedBannerSrcdoc(unit) {
+        const safeUnitId = String(unit.unitId).replace(/[^a-zA-Z0-9_-]/g, "");
+        return [
+          "<!doctype html>",
+          "<html lang=\"en\">",
+          "<head>",
+          "<meta charset=\"utf-8\" />",
+          "<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:transparent;display:flex;align-items:center;justify-content:center;}</style>",
+          "<script>",
+          "(function(){",
+          "  var errored = false;",
+          "  window.addEventListener('error', function(e){",
+          "    if (e && e.target && e.target.tagName === 'SCRIPT') {",
+          "      errored = true;",
+          "      try { window.parent.postMessage({ type: 'finvest-ad-status', unitId: '" + safeUnitId + "', state: 'error' }, '*'); } catch(_e) {}",
+          "    }",
+          "  }, true);",
+          "  window.addEventListener('load', function(){",
+          "    if (!errored) {",
+          "      try { window.parent.postMessage({ type: 'finvest-ad-status', unitId: '" + safeUnitId + "', state: 'loaded' }, '*'); } catch(_e) {}",
+          "    }",
+          "  });",
+          "})();",
+          "<\/script>",
+          "</head>",
+          "<body>",
+          unit.rawCode,
+          "</body>",
+          "</html>"
+        ].join("\n");
+      },
+
+      bindListeners() {
+        if (!this.messageListenerBound && typeof window.addEventListener === "function") {
+          this.messageListenerBound = true;
+          window.addEventListener("message", (event) => {
+            const data = event && event.data;
+            if (!data || data.type !== "finvest-ad-status") return;
+            if (!Object.prototype.hasOwnProperty.call(ADSTERRA_UNITS, data.unitId)) return;
+            const originOk = event.origin === window.location.origin || event.origin === "null";
+            if (!originOk) return;
+            if (data.state === "loaded") {
+              this.setStatus(data.unitId, "loaded", "Script Loaded");
+            } else if (data.state === "error") {
+              this.setStatus(data.unitId, "error", "Blocked / Load Error");
+            }
+          });
+        }
+        if (!this.resizeListenerBound && typeof window.addEventListener === "function") {
+          this.resizeListenerBound = true;
+          let lastMobile = this.isMobileViewport();
+          window.addEventListener("resize", debounce(() => {
+            const nowMobile = this.isMobileViewport();
+            if (nowMobile !== lastMobile) {
+              lastMobile = nowMobile;
+              renderAllAdSlots();
+            }
+          }, 220));
+        }
+      },
+
+      loadDocumentScriptOnce(unit, hostParent) {
+        if (!unit || !unit.scriptUrl) return;
+        const existingInDom = document.querySelector(`script[src="${unit.scriptUrl}"]`);
+        if (this.loadedDocScripts.has(unit.unitId) || existingInDom) {
+          this.loadedDocScripts.add(unit.unitId);
+          return;
+        }
+        this.loadedDocScripts.add(unit.unitId);
+        this.setStatus(unit.unitId, "loading", "Loading Script...");
+
+        const script = document.createElement("script");
+        const attrs = unit.scriptAttrs || {};
+        if (attrs.async) script.async = true;
+        if (attrs.fetchpriority) script.setAttribute("fetchpriority", attrs.fetchpriority);
+        if (attrs["data-cfasync"]) script.setAttribute("data-cfasync", attrs["data-cfasync"]);
+        script.setAttribute("data-adsterra-unit", unit.unitId);
+        script.src = unit.scriptUrl;
+        script.addEventListener("load", () => {
+          this.setStatus(unit.unitId, "loaded", "Script Loaded");
+        });
+        script.addEventListener("error", () => {
+          this.setStatus(unit.unitId, "error", "Blocked / Load Error");
+        });
+        (hostParent || document.body).appendChild(script);
+      },
+
+      mountBannerIntoSlot(unit, unitCfg, slotEl, slotKey) {
+        const existing = this.mountedBanners.get(unit.unitId);
+        // Preserve already-mounted iframe without reloading if still in the same slot
+        if (existing && existing.slotKey === slotKey && slotEl.contains(existing.iframe)) {
+          const labelSpan = slotEl.querySelector(".ad-slot-label span");
+          if (labelSpan) labelSpan.textContent = unitCfg.label || unit.disclosureLabel || "Advertisement";
+          return;
+        }
+
+        // Remove stale iframe from previous slot if placement changed
+        if (existing && existing.iframe && existing.iframe.parentNode) {
+          existing.iframe.remove();
+        }
+
+        slotEl.innerHTML = "";
+        if (slotKey !== "slot14_mobileSticky") {
+          const labelDiv = document.createElement("div");
+          labelDiv.className = "ad-slot-label";
+          const span = document.createElement("span");
+          span.textContent = unitCfg.label || unit.disclosureLabel || "Advertisement";
+          labelDiv.appendChild(span);
+          slotEl.appendChild(labelDiv);
+        }
+
+        const box = document.createElement("div");
+        box.className = "ad-slot-box ad-size-" + unit.size;
+        box.dataset.adsterraUnit = unit.unitId;
+
+        const iframe = document.createElement("iframe");
+        iframe.className = "adsterra-banner-frame";
+        iframe.title = `${unit.name} (${unit.size}) Advertisement`;
+        iframe.width = String(unit.width);
+        iframe.height = String(unit.height);
+        iframe.style.width = unit.width + "px";
+        iframe.style.height = unit.height + "px";
+        iframe.setAttribute("frameborder", "0");
+        iframe.setAttribute("scrolling", "no");
+        iframe.setAttribute("loading", "lazy");
+        iframe.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+        iframe.dataset.adsterraUnit = unit.unitId;
+        iframe.dataset.adsterraKey = unit.key;
+        iframe.srcdoc = this.buildIsolatedBannerSrcdoc(unit);
+
+        this.setStatus(unit.unitId, "loading", "Loading Script...");
+        box.appendChild(iframe);
+        slotEl.appendChild(box);
+        this.mountedBanners.set(unit.unitId, { slotKey, iframe });
+      },
+
+      unmountBanner(unitId) {
+        const existing = this.mountedBanners.get(unitId);
+        if (existing && existing.iframe && existing.iframe.parentNode) {
+          existing.iframe.remove();
+        }
+        this.mountedBanners.delete(unitId);
+      },
+
+      mountNativeIntoSlot(unit, unitCfg, slotEl) {
+        // Keep existing native container intact if already mounted in this slot
+        let nativeContainer = slotEl.querySelector("#" + unit.containerId);
+        if (!nativeContainer) {
+          // If the native container exists elsewhere (placement changed), move it without duplicating script
+          const moved = document.getElementById(unit.containerId);
+          slotEl.innerHTML = "";
+          const labelDiv = document.createElement("div");
+          labelDiv.className = "ad-slot-label";
+          const span = document.createElement("span");
+          span.textContent = unitCfg.label || unit.disclosureLabel || "Sponsored Content";
+          labelDiv.appendChild(span);
+          slotEl.appendChild(labelDiv);
+
+          const box = document.createElement("div");
+          box.className = "ad-slot-box ad-size-native";
+          box.dataset.adsterraUnit = unit.unitId;
+
+          const host = document.createElement("div");
+          host.className = "adsterra-native-host";
+
+          if (moved) {
+            nativeContainer = moved;
+          } else {
+            nativeContainer = document.createElement("div");
+            nativeContainer.id = unit.containerId;
+          }
+          host.appendChild(nativeContainer);
+          box.appendChild(host);
+          slotEl.appendChild(box);
+        } else {
+          const labelSpan = slotEl.querySelector(".ad-slot-label span");
+          if (labelSpan) labelSpan.textContent = unitCfg.label || unit.disclosureLabel || "Sponsored Content";
+        }
+        // Append real external script once in main document context
+        this.loadDocumentScriptOnce(unit, document.body);
+      },
+
+      mountSmartlinkIntoSlot(unit, unitCfg, slotEl) {
+        const safeUrl = unit.smartlinkUrl;
+        if (!/^https?:\/\//i.test(safeUrl)) return;
+        if (slotEl.querySelector(`[data-adsterra-smartlink="${unit.unitId}"]`)) {
+          this.setStatus(unit.unitId, "ready", "Ready (Link)");
+          return;
+        }
+        slotEl.innerHTML = `
+          <div class="ad-slot-label"><span>${escapeHtml(unitCfg.label || unit.disclosureLabel || "Sponsored Partner Link")}</span></div>
+          <div class="ad-slot-box ad-size-smartlink" data-adsterra-unit="${escapeHtml(unit.unitId)}">
+            <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer sponsored" class="btn-secondary" data-adsterra-smartlink="${escapeHtml(unit.unitId)}">
+              ${escapeHtml(unit.smartlinkText || "Explore Sponsored Resource")} ↗
+            </a>
+          </div>`;
+        this.setStatus(unit.unitId, "ready", "Ready (Link)");
+      }
+    };
+
+    AdsterraManager.initStatus();
+
+    function getAssignedUnitForSlot(slotKey) {
+      const unitIds = Object.keys(ADSTERRA_UNITS);
+      for (let i = 0; i < unitIds.length; i++) {
+        const uid = unitIds[i];
+        const unit = ADSTERRA_UNITS[uid];
+        const cfg = AD_CONFIG.units[uid];
+        if (!cfg || unit.executionContext === "document-global-script") continue;
+        if (cfg.placement === slotKey) {
+          return { unit, cfg };
+        }
+      }
+      return null;
     }
 
     function renderAdSlot(slotKey) {
-      const cfg = AD_CONFIG.placements[slotKey];
-      if (!cfg) return;
-      const el = document.getElementById(cfg.id);
+      const slotMeta = AD_CONFIG.placements[slotKey];
+      if (!slotMeta) return;
+      const el = document.getElementById(slotMeta.id);
       if (!el) return;
 
-      // Visibility class handling
-      el.classList.remove("ad-desktop-only", "ad-mobile-only", "is-hidden");
-      if (cfg.visibility === "desktop") el.classList.add("ad-desktop-only");
-      if (cfg.visibility === "mobile") el.classList.add("ad-mobile-only");
+      const assigned = getAssignedUnitForSlot(slotKey);
+      const visibility = assigned ? assigned.cfg.visibility : slotMeta.visibility;
 
-      // Special mobile sticky bar toggle (AD SLOT 14)
+      el.classList.remove("ad-desktop-only", "ad-mobile-only", "is-hidden");
+      if (visibility === "desktop") el.classList.add("ad-desktop-only");
+      if (visibility === "mobile") el.classList.add("ad-mobile-only");
+
+      // Handle Mobile Sticky Bar wrapper (AD SLOT 14)
       if (slotKey === "slot14_mobileSticky") {
         const bar = document.getElementById("ad-slot-14-bar");
-        if (bar) {
-          const shouldShowMobileSticky = AD_CONFIG.enabled && cfg.enabled && cfg.code.trim().length > 0;
-          bar.classList.toggle("is-active", shouldShowMobileSticky);
-        }
+        const isActiveMobileUnit = Boolean(
+          AD_CONFIG.enabled &&
+          assigned &&
+          assigned.cfg.enabled &&
+          AdsterraManager.isVisibleOnCurrentDevice(assigned.cfg.visibility) &&
+          !AdsterraManager.mobileStickyDismissed
+        );
+        if (bar) bar.classList.toggle("is-active", isActiveMobileUnit);
+        document.body.classList.toggle("has-mobile-sticky-ad", isActiveMobileUnit);
       }
 
       if (!AD_CONFIG.enabled) {
         el.classList.add("is-hidden");
-        el.innerHTML = "";
+        if (assigned && assigned.unit.format === "banner") {
+          AdsterraManager.unmountBanner(assigned.unit.unitId);
+          AdsterraManager.setStatus(assigned.unit.unitId, "idle", "Master Ads OFF");
+        } else if (assigned) {
+          AdsterraManager.setStatus(assigned.unit.unitId, "idle", "Master Ads OFF");
+        }
         return;
       }
 
-      const sizeClass = cfg.format === "native"
-        ? "ad-size-native"
-        : cfg.format === "smartlink"
-          ? "ad-size-smartlink"
-          : "ad-size-" + (cfg.size || "728x90");
-
-      // Active slot with supplied Adsterra code or Smartlink URL
-      if (cfg.enabled) {
-        if (cfg.format === "smartlink" && cfg.smartlinkUrl && cfg.smartlinkUrl.trim()) {
-          const safeUrl = cfg.smartlinkUrl.trim();
-          if (/^https?:\/\//i.test(safeUrl)) {
-            el.innerHTML = `
-              <div class="ad-slot-label"><span>${escapeHtml(cfg.label || "Sponsored")}</span></div>
-              <div class="ad-slot-box ${sizeClass}">
-                <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer sponsored" class="btn-secondary">
-                  ${escapeHtml(cfg.smartlinkText || "Explore Sponsored Resource")} ↗
-                </a>
-              </div>`;
-            return;
+      if (assigned) {
+        const { unit, cfg } = assigned;
+        if (!cfg.enabled) {
+          el.classList.add("is-hidden");
+          if (unit.format === "banner") {
+            AdsterraManager.unmountBanner(unit.unitId);
           }
+          if (unit.format === "smartlink") {
+            el.innerHTML = "";
+          }
+          AdsterraManager.setStatus(unit.unitId, "idle", "Disabled");
+          return;
         }
-        if (cfg.code && cfg.code.trim().length > 0) {
-          el.innerHTML = `
-            <div class="ad-slot-label"><span>${escapeHtml(cfg.label || "Advertisement")}</span></div>
-            <div class="ad-slot-box ${sizeClass}"></div>`;
-          const box = el.querySelector(".ad-slot-box");
-          injectIsolatedAdMarkup(box, cfg.code.trim(), slotKey);
+
+        if (!AdsterraManager.isVisibleOnCurrentDevice(cfg.visibility)) {
+          el.classList.add("is-hidden");
+          if (unit.format === "banner") {
+            AdsterraManager.unmountBanner(unit.unitId);
+          }
+          AdsterraManager.setStatus(
+            unit.unitId,
+            "idle",
+            cfg.visibility === "mobile" ? "Mobile Only (Hidden)" : "Desktop Only (Hidden)"
+          );
+          return;
+        }
+
+        if (unit.format === "banner") {
+          AdsterraManager.mountBannerIntoSlot(unit, cfg, el, slotKey);
+          return;
+        }
+        if (unit.format === "native") {
+          AdsterraManager.mountNativeIntoSlot(unit, cfg, el);
+          return;
+        }
+        if (unit.format === "smartlink") {
+          AdsterraManager.mountSmartlinkIntoSlot(unit, cfg, el);
           return;
         }
       }
 
-      // Clean development-mode reserved placeholder (never fabricates Adsterra scripts)
+      // Optional dev-mode placeholder for unassigned reserved slots (OFF by default)
       if (AD_CONFIG.devPlaceholderMode && slotKey !== "slot14_mobileSticky") {
         el.innerHTML = `
           <div class="ad-slot-placeholder">
             <div>
-              <strong>${escapeHtml(cfg.slotNumber)}</strong> · ${escapeHtml(cfg.location)}
-              <span class="muted">(${escapeHtml(cfg.format.toUpperCase())} · ${escapeHtml(cfg.size)} · ${cfg.enabled ? "Enabled — awaiting Adsterra code" : "Reserved"})</span>
+              <strong>${escapeHtml(slotMeta.slotNumber)}</strong> · ${escapeHtml(slotMeta.location)}
+              <span class="muted">(${escapeHtml(slotMeta.format.toUpperCase())} · ${escapeHtml(slotMeta.size)} · Unassigned)</span>
             </div>
             <button type="button" class="ad-config-trigger" data-open-ad-slot="${escapeHtml(slotKey)}">Configure</button>
           </div>`;
       } else {
         el.classList.add("is-hidden");
-        el.innerHTML = "";
+        const nativeId = ADSTERRA_UNITS["NativeBanner_1"].containerId;
+        if (!el.querySelector("#" + nativeId)) {
+          el.innerHTML = "";
+        }
       }
     }
 
     function renderAllAdSlots() {
+      AdsterraManager.bindListeners();
+
+      // Sync globalFormats mirror for backward compatibility
+      AD_CONFIG.adultAds = false;
+      AD_CONFIG.globalFormats.socialBar.enabled = Boolean(AD_CONFIG.units["SocialBar_1"]?.enabled);
+      AD_CONFIG.globalFormats.popunder.enabled = Boolean(AD_CONFIG.units["Popunder_1"]?.enabled);
+
+      // Render all 15 layout placement containers
       Object.keys(AD_CONFIG.placements).forEach(renderAdSlot);
-      // Global Social Bar & Popunder (Strict duplicate prevention + consent guard)
-      if (!AD_CONFIG.enabled) return;
-      const sb = AD_CONFIG.globalFormats.socialBar;
-      if (sb.enabled && sb.code && sb.code.trim() && !injectedGlobalScripts.has("socialBar")) {
-        injectedGlobalScripts.add("socialBar");
-        const holder = document.createElement("div");
-        holder.id = "adsterra-social-bar-root";
-        document.body.appendChild(holder);
-        injectIsolatedAdMarkup(holder, sb.code.trim(), "socialBar");
+
+      // Unmount any banner whose placement is no longer valid
+      Object.values(ADSTERRA_UNITS).forEach((u) => {
+        if (u.format !== "banner") return;
+        const cfg = AD_CONFIG.units[u.unitId];
+        if (!AD_CONFIG.enabled || !cfg || !cfg.enabled || !AD_CONFIG.placements[cfg.placement]) {
+          AdsterraManager.unmountBanner(u.unitId);
+        }
+      });
+
+      // Global Main-Document Formats: SocialBar_1 & Popunder_1 (OFF by default, zero duplicate loading)
+      const sbUnit = ADSTERRA_UNITS["SocialBar_1"];
+      const sbCfg = AD_CONFIG.units["SocialBar_1"];
+      if (!AD_CONFIG.enabled || !sbCfg?.enabled) {
+        AdsterraManager.setStatus("SocialBar_1", "idle", AD_CONFIG.enabled ? "Disabled (Default OFF)" : "Master Ads OFF");
+      } else if (!AdsterraManager.isVisibleOnCurrentDevice(sbCfg.visibility)) {
+        AdsterraManager.setStatus("SocialBar_1", "idle", sbCfg.visibility === "mobile" ? "Mobile Only (Hidden)" : "Desktop Only (Hidden)");
+      } else {
+        AdsterraManager.loadDocumentScriptOnce(sbUnit, document.body);
       }
-      const pop = AD_CONFIG.globalFormats.popunder;
-      const popFired = sessionStorage.getItem("finvest_popunder_fired") === "1";
-      if (pop.enabled && AD_CONFIG.consentGranted && pop.code && pop.code.trim() && !popFired && !injectedGlobalScripts.has("popunder")) {
-        injectedGlobalScripts.add("popunder");
-        sessionStorage.setItem("finvest_popunder_fired", "1");
-        const holder = document.createElement("div");
-        holder.id = "adsterra-popunder-root";
-        document.body.appendChild(holder);
-        injectIsolatedAdMarkup(holder, pop.code.trim(), "popunder");
+
+      const popUnit = ADSTERRA_UNITS["Popunder_1"];
+      const popCfg = AD_CONFIG.units["Popunder_1"];
+      if (!AD_CONFIG.enabled || !popCfg?.enabled) {
+        AdsterraManager.setStatus("Popunder_1", "idle", AD_CONFIG.enabled ? "Disabled (Default OFF)" : "Master Ads OFF");
+      } else if (!AdsterraManager.isVisibleOnCurrentDevice(popCfg.visibility)) {
+        AdsterraManager.setStatus("Popunder_1", "idle", popCfg.visibility === "mobile" ? "Mobile Only (Hidden)" : "Desktop Only (Hidden)");
+      } else {
+        const popFired = safeSessionGet("finvest_popunder_fired") === "1";
+        if (!popFired) {
+          safeSessionSet("finvest_popunder_fired", "1");
+          AdsterraManager.loadDocumentScriptOnce(popUnit, document.body);
+        } else if (!AdsterraManager.loadedDocScripts.has("Popunder_1")) {
+          AdsterraManager.setStatus("Popunder_1", "ready", "Session Cap Reached (1/Session)");
+        }
       }
+    }
+
+    function getAdStatusSnapshot() {
+      return Object.values(ADSTERRA_UNITS).map((u) => {
+        const cfg = AD_CONFIG.units[u.unitId];
+        const st = AdsterraManager.getStatus(u.unitId);
+        return {
+          unitId: u.unitId,
+          format: u.format,
+          size: u.size,
+          key: u.key,
+          scriptUrl: u.scriptUrl || u.smartlinkUrl,
+          containerId: u.containerId || null,
+          executionContext: u.executionContext,
+          enabled: Boolean(cfg?.enabled),
+          placement: cfg?.placement || u.defaultPlacement,
+          visibility: cfg?.visibility || u.defaultVisibility,
+          status: st.state,
+          statusDetail: st.detail
+        };
+      });
     }
 
     function saveAdConfig() {
-      try {
-        localStorage.setItem(AD_STORAGE_KEY, JSON.stringify(AD_CONFIG));
-      } catch (_e) {}
+      safeLocalSet(AD_STORAGE_KEY, JSON.stringify(AD_CONFIG));
     }
 
     /* ========================================================================
-       6. WATCHLIST PERSISTENCE (LOCALSTORAGE)
+       6. WATCHLIST PERSISTENCE (LOCALSTORAGE WITH SAFE FALLBACK)
        ======================================================================== */
     function loadWatchlist() {
       try {
-        const raw = localStorage.getItem(WATCHLIST_STORAGE_KEY);
+        const raw = safeLocalGet(WATCHLIST_STORAGE_KEY);
         if (!raw) return ["NVDA", "AAPL", "BTC", "MSFT"];
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) return parsed.filter((s) => typeof s === "string");
@@ -3425,9 +4065,7 @@
     }
 
     function saveWatchlist() {
-      try {
-        localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify(APP_STATE.watchlist));
-      } catch (_e) {}
+      safeLocalSet(WATCHLIST_STORAGE_KEY, JSON.stringify(APP_STATE.watchlist));
     }
 
     function getAllTrackableAssets() {
@@ -4948,11 +5586,12 @@
         title: "Search Markets, Calculators & Editorial Intelligence",
         bodyHtml: `
           <label for="globalSearchInput" class="sr-only">Search across FINVEST PRO</label>
-          <input type="search" id="globalSearchInput" class="input-field" placeholder="Type ticker (NVDA, BTC), calculator (Mortgage, DCA), or topic..." style="width:100%;height:42px;font-size:15px;" autofocus />
+          <input type="search" id="globalSearchInput" class="input-field" placeholder="Type ticker (NVDA, BTC), calculator (Mortgage, DCA), or topic..." style="width:100%;height:42px;font-size:15px;" />
           <div id="globalSearchResults" style="display:flex;flex-direction:column;gap:4px;max-height:360px;overflow-y:auto;"></div>`,
         footerHtml: `<span class="muted" style="font-size:12px;margin-right:auto;">Tip: Press Esc to close</span><button type="button" class="btn-secondary" data-close-modal>Close</button>`
       });
       const input = document.getElementById("globalSearchInput");
+      try { requestAnimationFrame(() => { try { input?.focus({ preventScroll: true }); } catch (_e) {} }); } catch (_e) {}
       const resultsEl = document.getElementById("globalSearchResults");
       const renderResults = (query) => {
         const q = (query || "").trim().toLowerCase();
@@ -5205,71 +5844,108 @@ Sitemap: https://yourdomain.com/sitemap.xml`;
     }
 
     function openAdManagerModal(focusSlotKey = null) {
-      const slotEntries = Object.entries(AD_CONFIG.placements);
-      const cardsHtml = slotEntries.map(([key, cfg]) => `
-        <div class="ad-mgr-card" data-mgr-slot="${escapeHtml(key)}" ${focusSlotKey === key ? 'style="border-color:var(--accent);"' : ""}>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <div>
-              <strong style="font-size:13px;">${escapeHtml(cfg.slotNumber)}</strong>
-              <span class="muted" style="font-size:12px;"> · ${escapeHtml(cfg.location)}</span>
+      const slotOptions = Object.entries(AD_CONFIG.placements).map(([k, s]) => ({
+        key: k,
+        label: `${s.slotNumber} — ${s.location}`
+      }));
+
+      const unitOrder = [
+        "728x90_1",
+        "468x60_1",
+        "300x250_1",
+        "160x600_1",
+        "160x300_1",
+        "320x50_1",
+        "NativeBanner_1",
+        "Smartlink_1",
+        "SocialBar_1",
+        "Popunder_1"
+      ];
+
+      const unitCardsHtml = unitOrder.map((uid) => {
+        const unit = ADSTERRA_UNITS[uid];
+        const cfg = AD_CONFIG.units[uid];
+        const st = AdsterraManager.getStatus(uid);
+        const isGlobal = unit.executionContext === "document-global-script";
+        const isFocused = focusSlotKey && cfg.placement === focusSlotKey;
+        const dimLabel = unit.width && unit.height
+          ? `${unit.width}×${unit.height}`
+          : unit.format === "native"
+            ? "Responsive Native"
+            : unit.format === "smartlink"
+              ? "Direct Smartlink"
+              : "Global Script";
+        const execLabel = unit.executionContext === "isolated-banner-iframe"
+          ? "Isolated Iframe (atOptions)"
+          : unit.executionContext === "document-native-script"
+            ? "Main Document + Container"
+            : unit.executionContext === "sponsored-link"
+              ? "Sponsored Anchor"
+              : "Main Document Script";
+
+        const placementControl = isGlobal
+          ? `<input type="text" class="input-field" style="height:30px;font-size:12px;" value="${unit.unitId === "Popunder_1" ? "Global Document (Max 1/Session)" : "Global Document Overlay"}" disabled aria-label="${escapeHtml(unit.name)} placement" />`
+          : `<select class="select-field" style="height:30px;font-size:12px;" data-unit-field="placement" aria-label="${escapeHtml(unit.name)} placement">
+              ${slotOptions.map((opt) => `<option value="${escapeHtml(opt.key)}" ${cfg.placement === opt.key ? "selected" : ""}>${escapeHtml(opt.label)}</option>`).join("")}
+            </select>`;
+
+        return `
+          <div class="ad-mgr-card" data-mgr-unit="${escapeHtml(uid)}" ${isFocused ? 'style="border-color:var(--accent);"' : ""}>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <div>
+                <strong style="font-size:13.5px;">${escapeHtml(unit.name)}</strong>
+                <span class="muted" style="font-size:12px;"> · ${escapeHtml(dimLabel)}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="ad-status-pill is-${escapeHtml(st.state)}" data-ad-status-badge="${escapeHtml(uid)}">${escapeHtml(st.detail)}</span>
+                <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;font-weight:600;">
+                  <input type="checkbox" data-unit-field="enabled" ${cfg.enabled ? "checked" : ""} aria-label="Toggle ${escapeHtml(unit.name)}" /> ON
+                </label>
+              </div>
             </div>
-            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
-              <input type="checkbox" data-ad-field="enabled" ${cfg.enabled ? "checked" : ""} /> Enabled
-            </label>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
-            <select class="select-field" style="height:30px;font-size:12px;" data-ad-field="format" aria-label="${escapeHtml(cfg.slotNumber)} format">
-              ${SUPPORTED_AD_FORMATS.map((f) => `<option value="${f}" ${cfg.format === f ? "selected" : ""}>${f}</option>`).join("")}
-            </select>
-            <select class="select-field" style="height:30px;font-size:12px;" data-ad-field="size" aria-label="${escapeHtml(cfg.slotNumber)} size">
-              ${[...SUPPORTED_BANNER_SIZES, "native", "smartlink"].map((sz) => `<option value="${sz}" ${cfg.size === sz ? "selected" : ""}>${sz}</option>`).join("")}
-            </select>
-            <select class="select-field" style="height:30px;font-size:12px;" data-ad-field="visibility" aria-label="${escapeHtml(cfg.slotNumber)} visibility">
-              <option value="both" ${cfg.visibility === "both" ? "selected" : ""}>All Devices</option>
-              <option value="desktop" ${cfg.visibility === "desktop" ? "selected" : ""}>Desktop</option>
-              <option value="mobile" ${cfg.visibility === "mobile" ? "selected" : ""}>Mobile</option>
-            </select>
-          </div>
-          <textarea class="ad-mgr-textarea" data-ad-field="code" placeholder="Paste official Adsterra HTML/script snippet for ${escapeHtml(cfg.slotNumber)} (leave empty until approved)..." aria-label="${escapeHtml(cfg.slotNumber)} code">${escapeHtml(cfg.code || "")}</textarea>
-        </div>`).join("");
+            <div style="font-size:11.5px;color:var(--text-muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span>${escapeHtml(unit.label)}</span>
+              <span>${escapeHtml(execLabel)}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,0.8fr);gap:8px;">
+              ${placementControl}
+              <select class="select-field" style="height:30px;font-size:12px;" data-unit-field="visibility" aria-label="${escapeHtml(unit.name)} visibility">
+                <option value="both" ${cfg.visibility === "both" ? "selected" : ""}>All Devices</option>
+                <option value="desktop" ${cfg.visibility === "desktop" ? "selected" : ""}>Desktop Only</option>
+                <option value="mobile" ${cfg.visibility === "mobile" ? "selected" : ""}>Mobile Only</option>
+              </select>
+            </div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-muted);background:var(--bg-input);padding:6px 8px;border-radius:4px;border:1px solid var(--border-subtle);word-break:break-all;">
+              ID: ${escapeHtml(unit.key)}${unit.containerId ? ` · #${escapeHtml(unit.containerId)}` : ""}<br />
+              URL: ${escapeHtml(unit.scriptUrl || unit.smartlinkUrl)}
+            </div>
+          </div>`;
+      }).join("");
+
+      const activeCount = unitOrder.filter((uid) => AD_CONFIG.enabled && AD_CONFIG.units[uid]?.enabled).length;
 
       openModal({
-        title: "Adsterra Professional Ad Management Console (15 Slots + Global Formats)",
+        title: "Adsterra Live Ad Management Console (10 Approved Units)",
         wide: true,
         bodyHtml: `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;background:var(--bg-deep);border:1px solid var(--border-subtle);border-radius:8px;font-size:12.5px;">
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-              <input type="checkbox" id="adGlobalEnabled" ${AD_CONFIG.enabled ? "checked" : ""} /> <strong>Master Ads Enabled</strong>
+              <input type="checkbox" id="adGlobalEnabled" ${AD_CONFIG.enabled ? "checked" : ""} /> <strong>Master Ads ON/OFF</strong>
             </label>
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-              <input type="checkbox" id="adDevPlaceholders" ${AD_CONFIG.devPlaceholderMode ? "checked" : ""} /> Show Dev Reserved Placeholders
+              <input type="checkbox" id="adDevPlaceholders" ${AD_CONFIG.devPlaceholderMode ? "checked" : ""} /> Show Unused Slot Placeholders
             </label>
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-              <input type="checkbox" id="adConsentGranted" ${AD_CONFIG.consentGranted ? "checked" : ""} /> User Consent Granted (Popunder)
-            </label>
+            <span class="muted">Active Units: <strong style="color:var(--text-primary);">${activeCount} / 10</strong></span>
             <span class="muted">Adult Ads: <strong style="color:var(--green);">OFF (Enforced)</strong></span>
           </div>
 
-          <div class="ad-mgr-grid">
-            <div class="ad-mgr-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong style="font-size:13px;">Global Format: Social Bar</strong>
-                <label style="font-size:12px;"><input type="checkbox" id="adSocialBarEnabled" ${AD_CONFIG.globalFormats.socialBar.enabled ? "checked" : ""} /> Enabled</label>
-              </div>
-              <textarea id="adSocialBarCode" class="ad-mgr-textarea" placeholder="Paste official Adsterra Social Bar script...">${escapeHtml(AD_CONFIG.globalFormats.socialBar.code || "")}</textarea>
-            </div>
-            <div class="ad-mgr-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong style="font-size:13px;">Global Format: Popunder (Max 1 / Session)</strong>
-                <label style="font-size:12px;"><input type="checkbox" id="adPopunderEnabled" ${AD_CONFIG.globalFormats.popunder.enabled ? "checked" : ""} /> Enabled</label>
-              </div>
-              <textarea id="adPopunderCode" class="ad-mgr-textarea" placeholder="Paste official Adsterra Popunder script (requires consent)...">${escapeHtml(AD_CONFIG.globalFormats.popunder.code || "")}</textarea>
-            </div>
-          </div>
+          <p class="muted" style="margin:0;font-size:12px;">
+            Each <code class="font-mono">atOptions</code> banner executes in an isolated iframe scope to prevent collisions. Native Banner, Social Bar, and Popunder run in the main document with duplicate-script protection. Popunder, Smartlink, and Social Bar default to OFF.
+          </p>
 
-          <div class="ad-mgr-grid">${cardsHtml}</div>`,
+          <div class="ad-mgr-grid">${unitCardsHtml}</div>`,
         footerHtml: `
-          <button type="button" class="btn-secondary" id="copyAdConfigBtn" style="margin-right:auto;">Copy AD_CONFIG JSON</button>
+          <button type="button" class="btn-secondary" id="copyAdConfigBtn" style="margin-right:auto;">Copy Status JSON</button>
           <button type="button" class="btn-secondary" id="resetAdConfigBtn">Reset Defaults</button>
           <button type="button" class="btn-primary" id="saveAdConfigBtn">Apply &amp; Save</button>`
       });
@@ -5277,44 +5953,42 @@ Sitemap: https://yourdomain.com/sitemap.xml`;
       document.getElementById("saveAdConfigBtn")?.addEventListener("click", () => {
         AD_CONFIG.enabled = document.getElementById("adGlobalEnabled").checked;
         AD_CONFIG.devPlaceholderMode = document.getElementById("adDevPlaceholders").checked;
-        AD_CONFIG.consentGranted = document.getElementById("adConsentGranted").checked;
         AD_CONFIG.adultAds = false;
-        AD_CONFIG.globalFormats.socialBar.enabled = document.getElementById("adSocialBarEnabled").checked;
-        AD_CONFIG.globalFormats.socialBar.code = document.getElementById("adSocialBarCode").value;
-        AD_CONFIG.globalFormats.popunder.enabled = document.getElementById("adPopunderEnabled").checked;
-        AD_CONFIG.globalFormats.popunder.code = document.getElementById("adPopunderCode").value;
+        AdsterraManager.mobileStickyDismissed = false;
 
-        document.querySelectorAll("[data-mgr-slot]").forEach((card) => {
-          const k = card.dataset.mgrSlot;
-          if (!AD_CONFIG.placements[k]) return;
-          AD_CONFIG.placements[k].enabled = card.querySelector('[data-ad-field="enabled"]').checked;
-          AD_CONFIG.placements[k].format = card.querySelector('[data-ad-field="format"]').value;
-          AD_CONFIG.placements[k].size = card.querySelector('[data-ad-field="size"]').value;
-          AD_CONFIG.placements[k].visibility = card.querySelector('[data-ad-field="visibility"]').value;
-          AD_CONFIG.placements[k].code = card.querySelector('[data-ad-field="code"]').value;
+        document.querySelectorAll("[data-mgr-unit]").forEach((card) => {
+          const uid = card.dataset.mgrUnit;
+          if (!AD_CONFIG.units[uid]) return;
+          AD_CONFIG.units[uid].enabled = card.querySelector('[data-unit-field="enabled"]').checked;
+          AD_CONFIG.units[uid].visibility = card.querySelector('[data-unit-field="visibility"]').value;
+          const placeSel = card.querySelector('[data-unit-field="placement"]');
+          if (placeSel) {
+            AD_CONFIG.units[uid].placement = placeSel.value;
+          }
         });
 
         saveAdConfig();
         renderAllAdSlots();
         closeModal();
-        showToast("Adsterra configuration saved and applied to all 15 placements.");
+        showToast("Adsterra settings saved and applied across all 10 units.");
       });
 
       document.getElementById("copyAdConfigBtn")?.addEventListener("click", async () => {
         try {
-          await navigator.clipboard.writeText("const AD_CONFIG = " + JSON.stringify(AD_CONFIG, null, 2) + ";");
-          showToast("Copied AD_CONFIG object to clipboard.");
+          await navigator.clipboard.writeText(JSON.stringify(getAdStatusSnapshot(), null, 2));
+          showToast("Copied Adsterra unit status JSON to clipboard.");
         } catch (_e) {
-          showToast("Clipboard unavailable — inspect AD_CONFIG inside index.html.");
+          showToast("Clipboard unavailable — inspect window.FinvestEngine.getAdStatusSnapshot().");
         }
       });
 
       document.getElementById("resetAdConfigBtn")?.addEventListener("click", () => {
-        AD_CONFIG = JSON.parse(JSON.stringify(DEFAULT_AD_CONFIG));
+        AD_CONFIG = cloneDefaultAdConfig();
+        AdsterraManager.mobileStickyDismissed = false;
         saveAdConfig();
         renderAllAdSlots();
         closeModal();
-        showToast("Adsterra placements reset to clean defaults.");
+        showToast("Adsterra units reset to recommended defaults (Popunder/Smartlink/Social Bar OFF).");
       });
     }
 
@@ -5493,7 +6167,9 @@ Sitemap: https://yourdomain.com/sitemap.xml`;
 
       // Dismiss mobile sticky ad (AD SLOT 14)
       document.getElementById("dismissMobileAdBtn")?.addEventListener("click", () => {
+        AdsterraManager.mobileStickyDismissed = true;
         document.getElementById("ad-slot-14-bar")?.classList.remove("is-active");
+        document.body.classList.remove("has-mobile-sticky-ad");
       });
 
       // Hero chart selectors
@@ -5774,8 +6450,12 @@ Sitemap: https://yourdomain.com/sitemap.xml`;
 
     /* Expose Pure Engine API for Verification & Unit Testing */
     window.FinvestEngine = {
+      ADSTERRA_UNITS,
       AD_CONFIG,
       DEFAULT_AD_CONFIG,
+      AdsterraManager,
+      getAdStatusSnapshot,
+      renderAllAdSlots,
       DATA_PROVIDER_CONFIG,
       CALCULATORS,
       STOCKS_DATA,
@@ -5793,8 +6473,7 @@ Sitemap: https://yourdomain.com/sitemap.xml`;
     /* Boot Application */
     function init() {
       syncCanonicalUrl();
-      let savedTheme = "dark";
-      try { savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "dark"; } catch (_e) {}
+      const savedTheme = safeLocalGet(THEME_STORAGE_KEY) || "dark";
       applyTheme(savedTheme);
       APP_STATE.watchlist = loadWatchlist();
       updateClockAndSession();
